@@ -1,11 +1,9 @@
 
-// Playwright：ブラウザの操作を自動化するライブラリ
+// Playwright：ブラウザを自動操作するライブラリ
+// pdf-lib：PDFを結合するライブラリ
+
 const { chromium } = require('playwright');
-
-// pdf-lib：PDFファイルを操作するライブラリ
 const { PDFDocument } = require('pdf-lib');
-
-// ファイル操作用のライブラリ
 const fs = require('fs');
 const path = require('path');
 
@@ -25,297 +23,292 @@ const pages = [
     'sotsuron.html'
 ];
 
-// PDFの保存先
-const outputDir = path.join(__dirname, 'pdf-pages');
+// PDF保存先
+const OUTPUT_DIR = path.join(__dirname, 'pdf-pages');
 
 // 結合後のPDF
-const outputFile = path.join(__dirname, 'portfolio.pdf');
-
+const OUTPUT_FILE = path.join(__dirname, 'portfolio.pdf');
 
 // PDF用CSS
 const pdfCSS = `
-    /* 日本語フォント */
-    body {
-        font-family: "Noto Sans CJK JP", "Noto Sans JP", sans-serif !important;
+    @page {
+        size: A4 portrait;
     }
 
-    @media print {
+    html {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
 
-        /* 背景色をPDFに反映 */
-        * {
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-        }
+    body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        font-family: "Noto Sans CJK JP", "Noto Sans JP", sans-serif !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
 
-        /* サイドメニューなどを非表示 */
-        #side-menu,
-        #overlay,
-        #menu-btn {
-            display: none !important;
-        }
+    /* サイドメニューなどを非表示 */
+    #side-menu,
+    #overlay,
+    #menu-btn {
+        display: none !important;
+    }
 
-        /* コンテンツ全体の幅を調整 */
-        #header-container,
-        #content-wrapper,
-        #inner,
-        main {
-            width: 100% !important;
-            max-width: none !important;
-            margin: 0 auto !important;
-            box-sizing: border-box !important;
-        }
+    /* ページ全体の幅を調整 */
+    #outer,
+    #header-container,
+    #content-wrapper,
+    main {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 auto !important;
+    }
 
-        /* コンテンツの余白 */
-        #inner {
-            padding: 15px 10px !important;
-        }
+    #header-container {
+        box-sizing: border-box !important;
+    }
 
-        /* ヘッダー */
-        #head-inner {
-            padding: 15px 10px !important;
-        }
+    #content-wrapper {
+        box-sizing: border-box !important;
+    }
 
-        h1 {
-            font-size: 30px !important;
-            line-height: 1.3 !important;
-        }
+    #inner {
+        width: 100% !important;
+        max-width: none !important;
+        box-sizing: border-box !important;
+        padding: 20px 0 !important;
+        margin: 0 auto !important;
+    }
 
-        h2 {
-            font-size: 25px !important;
-            margin-top: 25px !important;
-            break-after: avoid !important;
-            page-break-after: avoid !important;
-        }
+    /* 概要欄：画像と説明を横並び */
+    .overview-box {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: flex-start !important;
+        gap: 30px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
 
-        h3 {
-            font-size: 20px !important;
-            margin-top: 20px !important;
-            break-after: avoid !important;
-            page-break-after: avoid !important;
-        }
+    .overview-box img {
+        width: 48% !important;
+        max-width: 48% !important;
+        height: auto !important;
+        object-fit: contain !important;
+        flex-shrink: 0 !important;
+    }
 
-        h4 {
-            font-size: 16px !important;
-        }
+    .overview-text {
+        flex: 1 !important;
+        min-width: 0 !important;
+    }
 
-        p {
-            orphans: 3;
-            widows: 3;
-        }
+    /* 動画を置き換えたリンク */
+    .pdf-video-link {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+        width: fit-content !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-width: 100% !important;
+        margin: 30px auto !important;
+        padding: 12px 24px !important;
+        border: 2px solid #555 !important;
+        border-radius: 6px !important;
+        background: #f2f2f2 !important;
+        color: #222 !important;
+        font-size: 16px !important;
+        font-weight: bold !important;
+        text-decoration: none !important;
+        text-align: center !important;
+    }
 
-        /* 概要画像と説明を横並び */
-        .overview-box {
-            display: flex !important;
-            flex-wrap: nowrap !important;
-            align-items: flex-start !important;
-            gap: 20px !important;
-        }
+    /* 動画のキャプション */
+    .ensyutsu-tag,
+    .kaiten-tag,
+    .dasshu-tag,
+    .hasshadai-tag,
+    .henshin-tag,
+    .jyunkai-tag,
+    .idousyori-tag {
+        text-align: center !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
 
-        .overview-box img {
-            width: 48% !important;
-            max-width: 48% !important;
-            height: auto !important;
-            object-fit: contain !important;
-        }
+    /* 動画周辺の配置 */
+    .ensyutsu-movie,
+    .kaiten-movie,
+    .dasshu-movie,
+    .hasshadai-movie,
+    .attack-movie,
+    .aabb-movie,
+    .target-movie,
+    .shader-movie,
+    .hitcamera-movie,
+    .effect-movie,
+    .komando-movie,
+    .panch-movie,
+    .enemy-movie {
+        text-align: center !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
 
-        .overview-text {
-            flex: 1 1 0 !important;
-            min-width: 0 !important;
-        }
+    /* Magnetic Jumperの動画リンク */
+    .magneticjumper-video {
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
 
-        .overview-text p {
-            overflow-wrap: anywhere !important;
-        }
+    /* Magnetic Jumperの説明文 */
+    .apile-text {
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
 
-        /* 大きな左余白を解除 */
-        .kikakusyo,
-        .github-title,
-        .sakuhin,
-        .sotsuron {
-            margin-left: 0 !important;
-        }
+    .apile-text p {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
 
-        /* 企画書ボタン */
-        .kikakusyo {
-            display: inline-block !important;
-            margin: 15px 0 !important;
-        }
+    /* 企画書リンク */
+    .kikakusyo {
+        display: block !important;
+        width: fit-content !important;
+        margin: 30px auto !important;
+    }
 
-        /* 作品リンク */
-        .github-box,
-        .sorce {
-            text-align: center !important;
-        }
+    /* GitHub関連 */
+    .github-title {
+        margin-left: 0 !important;
+        text-align: center !important;
+    }
 
-        .github-box a,
-        .sorce a {
-            margin: 10px !important;
-        }
+    .github-box {
+        text-align: center !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
 
-        /* GitHubコードリンク */
-        .github-code-links {
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: center !important;
-            gap: 10px !important;
-            margin: 20px 0 30px !important;
-        }
+    .sakuhin {
+        margin-left: 0 !important;
+        text-align: center !important;
+    }
 
-        .github-code-link {
-            display: inline-block !important;
-        }
+    .sorce {
+        text-align: center !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
 
-        /* 動画・画像のはみ出し防止 */
-        img,
-        video,
-        iframe {
-            max-width: 100% !important;
-        }
+    .github-code-links {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 10px !important;
+    }
 
-        /* はらぺこスライム：動画グリッド */
-        .movie-grid {
-            display: grid !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 20px !important;
-        }
+    /* Harapekoの動画配置 */
+    .movie-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 20px !important;
+        width: 100% !important;
+    }
 
-        .movie-item {
-            min-width: 0 !important;
-        }
+    .movie-item {
+        min-width: 0 !important;
+        text-align: center !important;
+    }
 
-        /* はらぺこスライム：箱の画像 */
-        .box-images {
-            display: grid !important;
-            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-            gap: 20px !important;
-        }
+    /* Harapekoの画像配置 */
+    .box-images {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 15px !important;
+        width: 100% !important;
+    }
 
-        .box-image-item {
-            min-width: 0 !important;
-        }
+    .box-image-item {
+        min-width: 0 !important;
+        text-align: center !important;
+    }
 
-        /* ゴエポン：巡回ルートの動画と画像 */
-        .jyunkai-content {
-            display: flex !important;
-            flex-wrap: wrap !important;
-            gap: 20px !important;
-            align-items: flex-start !important;
-        }
+    .box-image-item img {
+        width: 100% !important;
+        height: auto !important;
+    }
 
-        .movie-area,
-        .image-area {
-            max-width: 100% !important;
-        }
+    /* Goeponの敵巡回ルート */
+    .jyunkai-content {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        gap: 20px !important;
+    }
 
-        .jyunkai-movie {
-            width: 600px !important;
-            max-width: 100% !important;
-            height: 300px !important;
-        }
+    .jyunkai-content .movie-area,
+    .jyunkai-content .image-area {
+        flex: 1 !important;
+        min-width: 0 !important;
+    }
 
-        .jyunkai-image {
-            width: 400px !important;
-            max-width: 100% !important;
-            height: auto !important;
-        }
+    .jyunkai-image {
+        width: 100% !important;
+        height: auto !important;
+    }
 
-        .jyunkai-tag {
-            margin: 10px 0 30px !important;
-            text-align: center !important;
-        }
+    /* Amnesia Labyrinthなどの画像 */
+    .file-image-item {
+        width: 400px !important;
+        max-width: 100% !important;
+        margin: 20px auto !important;
+        text-align: center !important;
+    }
 
-        /* ゴエポン：Python画像 */
-        .python-image-container {
-            display: flex !important;
-            flex-wrap: wrap !important;
-            justify-content: center !important;
-            gap: 15px !important;
-        }
+    .file-image-item img {
+        width: 100% !important;
+        height: auto !important;
+    }
 
-        .python-image-item img,
-        .python-image-item-nai img {
-            max-width: 100% !important;
-            height: auto !important;
-        }
+    /* 卒業論文のリンク */
+    .sotsuron {
+        display: block !important;
+        width: fit-content !important;
+        margin: 30px auto !important;
+    }
 
-        /* 個人制作：動画のリンク */
-        .attack-movie,
-        .aabb-movie,
-        .target-movie,
-        .shader-movie,
-        .hitcamera-movie,
-        .effect-movie,
-        .komando-movie,
-        .panch-movie,
-        .enemy-movie {
-            text-align: center !important;
-        }
-
-        /* Amnesia：ファイル画像 */
-        .file-image-item {
-            margin: 30px auto !important;
-            max-width: 100% !important;
-        }
-
-        /* 卒業論文リンク */
-        .sotsuron {
-            display: inline-block !important;
-            margin: 30px 0 !important;
-        }
-
-        /* 動画リンクの見た目 */
-        .pdf-video-link {
-            display: block !important;
-            width: fit-content !important;
-            max-width: 100% !important;
-            margin: 15px auto !important;
-            padding: 12px 28px !important;
-            box-sizing: border-box !important;
-            background-color: #214555 !important;
-            color: #ffffff !important;
-            text-decoration: none !important;
-            font-weight: bold !important;
-            border-radius: 8px !important;
-            text-align: center !important;
-        }
-
-        /* ページ途中で分割したくない要素 */
-        .overview-box,
-        .github-code-links,
-        .file-image-item,
-        .movie-item {
-            break-inside: avoid !important;
-            page-break-inside: avoid !important;
-        }
+    /* リンクの文字切れを防ぐ */
+    a {
+        overflow-wrap: anywhere !important;
     }
 `;
 
+async function main() {
 
-async function createPDF()
-{
-    // 保存先フォルダがなければ作成
-    if (!fs.existsSync(outputDir))
-    {
-        fs.mkdirSync(outputDir, { recursive: true });
+    // PDF保存用フォルダを作成
+    if (!fs.existsSync(OUTPUT_DIR)) {
+        fs.mkdirSync(OUTPUT_DIR, { recursive: true });
     }
 
-    // Chromiumを起動
-    const browser = await chromium.launch();
+    // ブラウザを起動
+    const browser = await chromium.launch({
+        headless: true
+    });
 
-    // 作成したPDFのパスを保存する配列
-    const pdfFiles = [];
+    try {
 
-    try
-    {
-        // HTMLを順番にPDF化
-        for (let i = 0; i < pages.length; i++)
-        {
+        // 各ページをPDF化
+        for (let i = 0; i < pages.length; i++) {
+
             const pageName = pages[i];
-            const url = BASE_URL + pageName;
 
-            console.log(`${pageName} をPDF化しています...`);
-
-            // ブラウザのページを作成
             const page = await browser.newPage({
                 viewport: {
                     width: 1440,
@@ -323,80 +316,82 @@ async function createPDF()
                 }
             });
 
-            try
-            {
-                // HTMLを開く
+            try {
+
+                const url = BASE_URL + pageName;
+
+                console.log('PDF作成中：' + pageName);
+
+                // ページを開く
                 await page.goto(url, {
                     waitUntil: 'domcontentloaded',
                     timeout: 60000
                 });
 
-                // 画像の読み込み完了を待つ
-                await page.evaluate(async function()
-                {
+                // フォントと画像の読み込みを待つ
+                await page.evaluate(async function () {
+
+                    await document.fonts.ready;
+
                     const images = Array.from(document.images);
 
-                    await Promise.all(
-                        images.map(function(img)
-                        {
-                            if (img.complete)
-                            {
-                                return Promise.resolve();
-                            }
+                    await Promise.all(images.map(function (img) {
 
-                            return new Promise(function(resolve)
-                            {
-                                img.addEventListener('load', resolve, { once: true });
-                                img.addEventListener('error', resolve, { once: true });
+                        if (img.complete) {
+                            return Promise.resolve();
+                        }
+
+                        return new Promise(function (resolve) {
+
+                            img.addEventListener('load', resolve, {
+                                once: true
                             });
-                        })
-                    );
+
+                            img.addEventListener('error', resolve, {
+                                once: true
+                            });
+
+                            // 読み込みが終わらない場合のタイムアウト
+                            setTimeout(resolve, 10000);
+                        });
+                    }));
                 });
 
-                // PDF用CSSを追加
+                // PDF用CSSを適用
                 await page.addStyleTag({
                     content: pdfCSS
                 });
 
-                // フォントの読み込み完了を待つ
-                await page.evaluate(async function()
-                {
-                    await document.fonts.ready;
-                });
+                // iframeをクリックできるリンクに置き換える
+                await page.evaluate(function () {
 
-                // iframeを動画リンクに置き換える
-                await page.evaluate(function()
-                {
                     const iframes = document.querySelectorAll('iframe');
 
-                    iframes.forEach(function(iframe)
-                    {
-                        const videoURL = iframe.src;
-
-                        if (!videoURL)
-                        {
-                            return;
-                        }
+                    iframes.forEach(function (iframe) {
 
                         const link = document.createElement('a');
 
-                        link.href = videoURL;
-                        link.textContent = '動画を見る';
+                        // iframeのURLをリンク先にする
+                        link.href = iframe.src;
                         link.target = '_blank';
-                        link.rel = 'noopener noreferrer';
-                        link.className = 'pdf-video-link';
 
-                        iframe.replaceWith(link);
+                        // 元のクラス名を引き継ぐ
+                        link.className = iframe.className + ' pdf-video-link';
+
+                        // リンクの表示文字
+                        link.textContent = '動画を見る';
+
+                        // iframeとリンクを置き換える
+                        iframe.parentNode.replaceChild(link, iframe);
                     });
                 });
 
-                // PDFファイル名を作成
-                const pdfPath = path.join(
-                    outputDir,
-                    `${String(i + 1).padStart(2, '0')}.pdf`
+                // A4縦向きでPDFとして保存
+                const outputPath = path.join(
+                    OUTPUT_DIR,
+                    String(i + 1).padStart(2, '0') + '.pdf'
                 );
 
-                // PDFを出力
                 await page.pdf({
                     path: outputPath,
                     format: 'A4',
@@ -411,57 +406,59 @@ async function createPDF()
                     }
                 });
 
-                pdfFiles.push(pdfPath);
+                console.log('作成完了：' + outputPath);
 
-                console.log(`${pageName} のPDF化が完了しました。`);
-            }
-            finally
-            {
-                // 使用したページを閉じる
+            } finally {
+
+                // ページを閉じる
                 await page.close();
             }
         }
 
-        // 結合後のPDFを作成
-        const mergedPDF = await PDFDocument.create();
+    } finally {
 
-        // 個別PDFを順番に結合
-        for (const pdfFile of pdfFiles)
-        {
-            const pdfBytes = fs.readFileSync(pdfFile);
-
-            const pdf = await PDFDocument.load(pdfBytes);
-
-            const copiedPages = await mergedPDF.copyPages(
-                pdf,
-                pdf.getPageIndices()
-            );
-
-            copiedPages.forEach(function(page)
-            {
-                mergedPDF.addPage(page);
-            });
-        }
-
-        // 結合したPDFを保存
-        const mergedBytes = await mergedPDF.save();
-
-        fs.writeFileSync(outputFile, mergedBytes);
-
-        console.log('PDFの作成が完了しました！');
-        console.log(`保存先：${outputFile}`);
-    }
-    finally
-    {
-        // Chromiumを終了
+        // ブラウザを閉じる
         await browser.close();
     }
+
+    // PDFを結合
+    console.log('PDFを結合しています...');
+
+    const mergedPdf = await PDFDocument.create();
+
+    for (let i = 0; i < pages.length; i++) {
+
+        const pdfPath = path.join(
+            OUTPUT_DIR,
+            String(i + 1).padStart(2, '0') + '.pdf'
+        );
+
+        const pdfBytes = fs.readFileSync(pdfPath);
+
+        const pdf = await PDFDocument.load(pdfBytes);
+
+        const copiedPages = await mergedPdf.copyPages(
+            pdf,
+            pdf.getPageIndices()
+        );
+
+        for (const copiedPage of copiedPages) {
+            mergedPdf.addPage(copiedPage);
+        }
+    }
+
+    // 結合したPDFを保存
+    const mergedBytes = await mergedPdf.save();
+
+    fs.writeFileSync(OUTPUT_FILE, mergedBytes);
+
+    console.log('すべてのPDFを結合しました：' + OUTPUT_FILE);
 }
 
+// エラー処理
+main().catch(function (error) {
 
-// PDF作成処理を実行
-createPDF().catch(function(error)
-{
-    console.error('PDF作成中にエラーが発生しました。', error);
+    console.error('PDF作成中にエラーが発生しました：', error);
+
     process.exit(1);
 });
