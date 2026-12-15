@@ -45,7 +45,7 @@ async function createPDF()
 
     try
     {
-        for(let i = 0; i < pages.lenght; i++)
+        for(let i = 0; i < pages.length; i++)
         {
             // URLとHTMLの名前を結合する 
             const pageName = pages[i];
