@@ -51,7 +51,7 @@ async function createPDF()
             const pageName = pages[i];
             const url = BASE_URL + pageName;
 
-            console.log('${pageName} をPDF化しています...');
+            console.log(`${pageName} をPDF化しています...`);
 
             // 新しいページを開く
             const page = await browser.newPage
@@ -68,7 +68,7 @@ async function createPDF()
                 // HTMLを読み込む
                 await page.goto(url, 
                 {
-                    waitUntil: 'networkidle',
+                    waitUntil: 'domcontentloaded',
                     timeout: 60000
                 });
 
