@@ -32,7 +32,7 @@ const OUTPUT_FILE = path.join(__dirname, 'portfolio.pdf');
 // PDF用CSS
 const pdfCSS = `
     @page {
-        size: A4 portrait;
+        size: A4 landscape;
     }
 
     html {
@@ -386,7 +386,7 @@ async function main() {
                     });
                 });
 
-                // A4縦向きでPDFとして保存
+                // A4横向きでPDFとして保存
                 const outputPath = path.join(
                     OUTPUT_DIR,
                     String(i + 1).padStart(2, '0') + '.pdf'
@@ -395,7 +395,7 @@ async function main() {
                 await page.pdf({
                     path: outputPath,
                     format: 'A4',
-                    landscape: false,
+                    landscape: true,
                     printBackground: true,
                     preferCSSPageSize: false,
                     margin: {
