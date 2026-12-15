@@ -92,10 +92,23 @@ async function createPDF()
                 // PDF出力用CSSを追加
                 await page.addStyleTag({
                     content: `
-                        /* 日本語フォント */
-                        body {
-                            font-family: "Noto Sans CJK JP", "Noto Sans JP", sans-serif !important;
+                        /* ===========================
+                           フォント
+                        =========================== */
+
+                        body,
+                        button,
+                        input,
+                        textarea {
+                            font-family:
+                                "Noto Sans CJK JP",
+                                "Noto Sans JP",
+                                sans-serif !important;
                         }
+
+                        /* ===========================
+                           PDF共通設定
+                        =========================== */
 
                         @media print {
 
@@ -107,6 +120,7 @@ async function createPDF()
                             }
 
                             /* コンテンツ全体を用紙幅に合わせる */
+                            #outer,
                             #header-container,
                             #content-wrapper,
                             #inner,
@@ -117,14 +131,20 @@ async function createPDF()
                                 box-sizing: border-box !important;
                             }
 
+                            /* コンテンツの余白 */
                             #inner {
-                                padding: 15px 5px !important;
+                                padding: 15px 10px !important;
                             }
 
                             /* ヘッダー */
                             #head-inner {
                                 padding: 15px 10px !important;
+                                text-align: center !important;
                             }
+
+                            /* ===========================
+                               文字サイズ
+                            =========================== */
 
                             h1 {
                                 font-size: 30px !important;
@@ -147,12 +167,24 @@ async function createPDF()
                                 font-size: 16px !important;
                             }
 
-                            /* ゴエポンの概要：画像と説明を横並び */
+                            p,
+                            li {
+                                line-height: 1.6 !important;
+                            }
+
+                            /* ===========================
+                               概要
+                               全作品共通
+                            =========================== */
+
                             .overview-box {
                                 display: flex !important;
+                                flex-direction: row !important;
                                 flex-wrap: nowrap !important;
                                 align-items: flex-start !important;
                                 gap: 20px !important;
+                                width: 100% !important;
+                                margin-top: 20px !important;
                             }
 
                             .overview-box img {
@@ -160,6 +192,7 @@ async function createPDF()
                                 max-width: 48% !important;
                                 height: auto !important;
                                 object-fit: contain !important;
+                                flex-shrink: 0 !important;
                             }
 
                             .overview-text {
@@ -171,7 +204,10 @@ async function createPDF()
                                 overflow-wrap: anywhere !important;
                             }
 
-                            /* 元CSSで設定している大きな左余白を解除 */
+                            /* ===========================
+                               左側の余白を解除
+                            =========================== */
+
                             .kikakusyo,
                             .github-title,
                             .sakuhin {
@@ -183,14 +219,69 @@ async function createPDF()
                                 margin: 15px 0 !important;
                             }
 
-                            /* 動画・画像が横にはみ出さないようにする */
+                            /* ===========================
+                               画像・動画
+                            =========================== */
+
                             img,
                             video,
                             iframe {
                                 max-width: 100% !important;
                             }
 
-                            /* 巡回ルートの動画と画像 */
+                            img {
+                                height: auto;
+                            }
+
+                            /* ===========================
+                               プロフィール
+                            =========================== */
+
+                            .profile-container {
+                                display: flex !important;
+                                flex-wrap: wrap !important;
+                                align-items: flex-start !important;
+                                gap: 20px !important;
+                            }
+
+                            .profile-text {
+                                flex: 1 1 0 !important;
+                                min-width: 0 !important;
+                            }
+
+                            .profile-image {
+                                max-width: 35% !important;
+                            }
+
+                            .profile-image img {
+                                max-width: 100% !important;
+                                height: auto !important;
+                            }
+
+                            /* ===========================
+                               動画グリッド
+                            =========================== */
+
+                            .movie-grid {
+                                display: grid !important;
+                                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                                gap: 20px !important;
+                                width: 100% !important;
+                            }
+
+                            .movie-item {
+                                min-width: 0 !important;
+                            }
+
+                            .movie-item iframe {
+                                width: 100% !important;
+                                max-width: 100% !important;
+                            }
+
+                            /* ===========================
+                               巡回ルート
+                            =========================== */
+
                             .jyunkai-content {
                                 display: flex !important;
                                 flex-wrap: wrap !important;
@@ -220,7 +311,10 @@ async function createPDF()
                                 text-align: center !important;
                             }
 
-                            /* Python画像 */
+                            /* ===========================
+                               Python画像
+                            =========================== */
+
                             .python-image-container {
                                 display: flex !important;
                                 flex-wrap: wrap !important;
@@ -234,20 +328,63 @@ async function createPDF()
                                 height: auto !important;
                             }
 
-                            /* GitHub関連の表示 */
+                            /* ===========================
+                               ファイル画像
+                            =========================== */
+
+                            .file-image-item {
+                                max-width: 400px !important;
+                                width: 100% !important;
+                                margin: 30px auto !important;
+                                text-align: center !important;
+                            }
+
+                            .file-image-item img {
+                                width: 100% !important;
+                                height: auto !important;
+                            }
+
+                            /* ===========================
+                               GitHub関連
+                            =========================== */
+
                             .github-box,
                             .sorce {
                                 text-align: center !important;
                             }
 
-                            /* ページ途中で分割しない */
-                            h1, h2, h3, h4,
-                            img, figure, table,
+                            .github-code-links {
+                                display: flex !important;
+                                flex-direction: column !important;
+                                align-items: center !important;
+                                gap: 10px !important;
+                            }
+
+                            /* ===========================
+                               ページ分割の調整
+                            =========================== */
+
+                            h1,
+                            h2,
+                            h3,
+                            h4,
+                            img,
+                            figure,
+                            table,
                             .overview-box,
                             .jyunkai-content,
-                            .github-code-links {
+                            .github-code-links,
+                            .movie-item {
                                 break-inside: avoid !important;
                                 page-break-inside: avoid !important;
+                            }
+
+                            h1,
+                            h2,
+                            h3,
+                            h4 {
+                                break-after: avoid !important;
+                                page-break-after: avoid !important;
                             }
 
                             p {
@@ -255,7 +392,15 @@ async function createPDF()
                                 widows: 3;
                             }
 
-                            /* 背景色をPDFに反映 */
+                            li {
+                                break-inside: avoid !important;
+                                page-break-inside: avoid !important;
+                            }
+
+                            /* ===========================
+                               背景色
+                            =========================== */
+
                             * {
                                 -webkit-print-color-adjust: exact !important;
                                 print-color-adjust: exact !important;
