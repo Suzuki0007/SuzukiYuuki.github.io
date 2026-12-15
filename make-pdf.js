@@ -184,8 +184,8 @@ async function createPDF()
             }
         }
 
-        // 完成したPDFを保存
-        const mergedBytes = await mergedPDF.save();
+        // PDFを1つに結合
+        const mergedPDF = await PDFDocument.create();
 
         for(const pdfFile of pdfFiles)
         {
