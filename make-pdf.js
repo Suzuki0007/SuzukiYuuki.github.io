@@ -160,7 +160,7 @@ async function createPDF()
                 // padStart(2, '0')は文字列の長さが2文字になるように、足りない部分に`0`を追加
                 const pdfPath = path.join(
                     outputDir,
-                    '${String(i + 1).padStart(2, '0')}.pdf'
+                    `${String(i + 1).padStart(2, '0')}.pdf`
                 );
 
                 await page.pdf({
