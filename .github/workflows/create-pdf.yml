@@ -1,0 +1,43 @@
+name: Create Portfolio PDF
+
+# onはワークフローを実行する条件
+# これを設定するとmainが更新されたときに実行される
+on:
+  push:
+    branches:
+      - main
+
+# 実際に実行する作業のまとまりを定義している
+# ubuntu-latestはLinux環境で処理を実行するために使用
+jobs:
+  create-pdf:
+    runs-on: ubuntu-latest
+
+steps:
+  # リポジトリを取得
+  - name: Checkout repository
+    uses: actions/checkout@v4
+
+  # Node.jsをセットアップ
+  - name: Setup Node.js
+    uses: actions/ setup-node@v4
+    with:
+      node-version: 24
+
+  #必要なライブラリをインストール
+  - name: Install dependencies
+    run: |
+      npm install playwright pdf-lib
+      npx playwright install --with-deps chromium
+
+  # PDFを作成
+  - name: Create PDF
+    run: node make-pdf.js
+
+  # PDFをダウンロードできるように
+  - name: Upload PDF
+    uses: actions/ upload-artifact@v4
+    with:
+     name: portfolio-pdf
+     path: portfolio.pdf
+     retention-days :30
