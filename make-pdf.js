@@ -1,8 +1,10 @@
-// playwrightとはブラウザの操作を自動化できるライブラリ
-// pdf-libとはPDFファイルを操作するためのライブラリ
-
+// Playwright：ブラウザの操作を自動化するライブラリ
 const { chromium } = require('playwright');
+
+// pdf-lib：PDFファイルを操作するライブラリ
 const { PDFDocument } = require('pdf-lib');
+
+// ファイル操作用のライブラリ
 const fs = require('fs');
 const path = require('path');
 
@@ -24,34 +26,37 @@ const pages = [
 
 // PDFの保存先
 const outputDir = path.join(__dirname, 'pdf-pages');
+
+// 最終的に結合するPDF
 const outputFile = path.join(__dirname, 'portfolio.pdf');
 
-// PDFを作成する関数
 async function createPDF()
 {
-    // 保存先フォルダが存在しない場合は作成する
+    // PDF保存用フォルダが存在しない場合は作成
     if (!fs.existsSync(outputDir))
     {
         fs.mkdirSync(outputDir);
     }
 
-    // ブラウザを起動する
+    // Chromiumを起動
     const browser = await chromium.launch();
 
-    // 作成したPDFのパスを保存する配列
+    // 作成したPDFのファイルパスを保存する配列
     const pdfFiles = [];
 
     try
     {
-        // HTMLを1ページずつPDF化する
+        // pagesに登録したHTMLを順番にPDF化
         for (let i = 0; i < pages.length; i++)
         {
             const pageName = pages[i];
+
+            // HTMLのURLを作成
             const url = BASE_URL + pageName;
 
             console.log(`${pageName} をPDF化しています...`);
 
-            // ブラウザのページを作成する
+            // ブラウザのページを作成
             const page = await browser.newPage({
                 viewport: {
                     width: 1440,
@@ -67,7 +72,7 @@ async function createPDF()
                     timeout: 60000
                 });
 
-                // 画像の読み込みが終わるまで待機する
+                // 画像の読み込みが完了するまで待機
                 await page.evaluate(async () => {
                     const images = Array.from(document.images);
 
@@ -86,19 +91,24 @@ async function createPDF()
                     );
                 });
 
-                // PDF出力用のCSSを追加する
+                // フォントの読み込みが完了するまで待機
+                await page.evaluate(async () => {
+                    await document.fonts.ready;
+                });
+
+                // PDF出力用のCSSを追加
                 await page.addStyleTag({
                     content: `
                         @media print {
 
-                            /* メニューなどを非表示にする */
+                            /* サイドメニューなどを非表示 */
                             #side-menu,
                             #overlay,
                             #menu-btn {
                                 display: none !important;
                             }
 
-                            /* ヘッダーとコンテンツの横幅を広げる */
+                            /* ヘッダーとコンテンツの幅 */
                             #header-container,
                             #content-wrapper {
                                 width: 100% !important;
@@ -107,7 +117,7 @@ async function createPDF()
                                 box-sizing: border-box !important;
                             }
 
-                            /* サイドメニュー用の左余白をなくす */
+                            /* コンテンツの余白 */
                             #inner {
                                 width: 100% !important;
                                 max-width: none !important;
@@ -116,34 +126,33 @@ async function createPDF()
                                 box-sizing: border-box !important;
                             }
 
-                            /* 本文の横幅を広げる */
+                            /* メインコンテンツ */
                             main {
                                 width: 100% !important;
                                 max-width: none !important;
                                 box-sizing: border-box !important;
                             }
 
-                            /* 左側に大きな余白を設定している要素を調整 */
+                            /* 左側の余白を調整 */
                             .sakuhin,
                             .github-title,
                             .kikakusyo {
                                 margin-left: 0 !important;
                             }
 
-                            /* 企画書ボタンを中央に配置 */
                             .kikakusyo {
                                 display: block !important;
                                 width: fit-content !important;
                                 margin: 20px auto !important;
                             }
 
-                            /* 背景色をPDFにも反映する */
+                            /* 背景色や文字色を印刷に反映 */
                             * {
                                 -webkit-print-color-adjust: exact !important;
                                 print-color-adjust: exact !important;
                             }
 
-                            /* 見出しの分割を防ぐ */
+                            /* 見出しがページをまたがないようにする */
                             h1, h2, h3, h4 {
                                 break-after: avoid !important;
                                 page-break-after: avoid !important;
@@ -151,32 +160,31 @@ async function createPDF()
                                 page-break-inside: avoid !important;
                             }
 
-                            /* 画像や動画の途中で分割しない */
+                            /* 画像や動画が途中で分割されないようにする */
                             img, video, iframe, figure {
                                 break-inside: avoid !important;
                                 page-break-inside: avoid !important;
                                 max-width: 100% !important;
                             }
 
-                            /* 表などの途中で分割しない */
+                            /* 表などが途中で分割されないようにする */
                             table, pre, blockquote {
                                 break-inside: avoid !important;
                                 page-break-inside: avoid !important;
                             }
 
-                            /* 段落の不自然な分割を防ぐ */
+                            /* 段落の改ページ調整 */
                             p {
                                 orphans: 3;
                                 widows: 3;
                             }
 
-                            /* リストの途中で分割しない */
                             li {
                                 break-inside: avoid !important;
                                 page-break-inside: avoid !important;
                             }
 
-                            /* 概要画像と文章の幅を調整 */
+                            /* 概要部分 */
                             .overview-box {
                                 flex-wrap: wrap !important;
                             }
@@ -186,17 +194,43 @@ async function createPDF()
                                 height: auto !important;
                             }
 
-                            /* 動画の横幅を調整 */
+                            /* 動画の横幅 */
                             .Amnesia_Labyrinth-video,
                             .panch-movie iframe,
                             .enemy-movie iframe {
                                 max-width: 100% !important;
                             }
 
-                            /* GitHubリンクなどの配置 */
+                            /* GitHub関連の表示 */
                             .github-box,
                             .sorce {
                                 text-align: center !important;
+                            }
+
+                            /* ===========================
+                               トップページの作品一覧
+                            =========================== */
+
+                            /* 作品を横並びにする */
+                            .game-list {
+                                display: flex !important;
+                                flex-wrap: wrap !important;
+                                gap: 40px !important;
+                                justify-content: flex-start !important;
+                            }
+
+                            /* 1作品の横幅 */
+                            .game-card {
+                                width: 500px !important;
+                                flex: 0 0 500px !important;
+                                box-sizing: border-box !important;
+                            }
+
+                            /* 作品画像 */
+                            .game-card img {
+                                width: 100% !important;
+                                height: auto !important;
+                                border-radius: 8px !important;
                             }
                         }
                     `
@@ -216,20 +250,23 @@ async function createPDF()
                     });
                 });
 
-                // PDFの保存先とファイル名を指定する
+                // PDFの保存先とファイル名を作成
                 const pdfPath = path.join(
                     outputDir,
                     `${String(i + 1).padStart(2, '0')}.pdf`
                 );
 
-                // PDFを作成する
+                // PDFを出力
                 await page.pdf({
                     path: pdfPath,
                     format: 'A4',
+
+                    // index.htmlだけ横向きにする
+                    landscape: pageName === 'index.html',
+
                     printBackground: true,
                     preferCSSPageSize: false,
 
-                    // PDFの余白を5mmにする
                     margin: {
                         top: '5mm',
                         bottom: '5mm',
@@ -238,7 +275,7 @@ async function createPDF()
                     }
                 });
 
-                // 作成したPDFのパスを配列に追加する
+                // 作成したPDFのパスを配列に追加
                 pdfFiles.push(pdfPath);
 
                 console.log(`${pageName} のPDF化が完了しました。`);
@@ -250,30 +287,32 @@ async function createPDF()
             }
         }
 
-        // 複数のPDFを結合するためのPDFを作成する
+        // 結合後のPDFを作成
         const mergedPDF = await PDFDocument.create();
 
-        // 作成したPDFを順番に結合する
+        // 作成したPDFを順番に結合
         for (const pdfFile of pdfFiles)
         {
             // PDFファイルを読み込む
             const pdfBytes = fs.readFileSync(pdfFile);
+
             const pdf = await PDFDocument.load(pdfBytes);
 
-            // PDF内の全ページを取得する
+            // PDF内の全ページを取得
             const copiedPages = await mergedPDF.copyPages(
                 pdf,
                 pdf.getPageIndices()
             );
 
-            // 取得したページを結合先に追加する
+            // 取得したページを結合先に追加
             copiedPages.forEach(page => {
                 mergedPDF.addPage(page);
             });
         }
 
-        // 結合したPDFを保存する
+        // 結合したPDFを保存
         const mergedBytes = await mergedPDF.save();
+
         fs.writeFileSync(outputFile, mergedBytes);
 
         console.log('PDFの作成が完了しました！');
@@ -286,7 +325,7 @@ async function createPDF()
     }
 }
 
-// エラーが発生した場合の処理
+// PDF作成処理を実行
 createPDF().catch(error => {
     console.error('PDF作成中にエラーが発生しました。', error);
     process.exit(1);
