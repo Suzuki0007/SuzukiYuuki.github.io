@@ -91,32 +91,50 @@ async function createPDF()
                     content: `
                         @media print {
 
-                            /* メニューなどPDFに不要な要素を非表示にする */
+                            /* メニューなどを非表示にする */
                             #side-menu,
                             #overlay,
                             #menu-btn {
                                 display: none !important;
                             }
 
-                            /* ページ全体の横幅を広げる */
+                            /* ヘッダーとコンテンツの横幅を広げる */
                             #header-container,
-                            #content-wrapper,
+                            #content-wrapper {
+                                width: 100% !important;
+                                max-width: none !important;
+                                margin: 0 auto !important;
+                                box-sizing: border-box !important;
+                            }
+
+                            /* サイドメニュー用の左余白をなくす */
                             #inner {
                                 width: 100% !important;
                                 max-width: none !important;
-                                box-sizing: border-box !important;
+                                padding: 20px 5px !important;
                                 margin: 0 auto !important;
+                                box-sizing: border-box !important;
                             }
 
-                            /* コンテンツ周辺の余白を調整する */
-                            #inner {
-                                padding: 10px 5px !important;
-                            }
-
-                            /* bodyの余白をなくす */
-                            body {
+                            /* 本文の横幅を広げる */
+                            main {
                                 width: 100% !important;
-                                margin: 0 !important;
+                                max-width: none !important;
+                                box-sizing: border-box !important;
+                            }
+
+                            /* 左側に大きな余白を設定している要素を調整 */
+                            .sakuhin,
+                            .github-title,
+                            .kikakusyo {
+                                margin-left: 0 !important;
+                            }
+
+                            /* 企画書ボタンを中央に配置 */
+                            .kikakusyo {
+                                display: block !important;
+                                width: fit-content !important;
+                                margin: 20px auto !important;
                             }
 
                             /* 背景色をPDFにも反映する */
@@ -125,31 +143,28 @@ async function createPDF()
                                 print-color-adjust: exact !important;
                             }
 
-                            /* 見出しの直後でページを分割しない */
+                            /* 見出しの分割を防ぐ */
                             h1, h2, h3, h4 {
                                 break-after: avoid !important;
                                 page-break-after: avoid !important;
-                            }
-
-                            /* 見出しの途中でページを分割しない */
-                            h1, h2, h3, h4 {
                                 break-inside: avoid !important;
                                 page-break-inside: avoid !important;
                             }
 
-                            /* 画像や動画などの途中で分割しない */
+                            /* 画像や動画の途中で分割しない */
                             img, video, iframe, figure {
                                 break-inside: avoid !important;
                                 page-break-inside: avoid !important;
+                                max-width: 100% !important;
                             }
 
-                            /* 表やコードなどの途中で分割しない */
+                            /* 表などの途中で分割しない */
                             table, pre, blockquote {
                                 break-inside: avoid !important;
                                 page-break-inside: avoid !important;
                             }
 
-                            /* 段落がページの端で不自然に分割されるのを防ぐ */
+                            /* 段落の不自然な分割を防ぐ */
                             p {
                                 orphans: 3;
                                 widows: 3;
@@ -161,9 +176,27 @@ async function createPDF()
                                 page-break-inside: avoid !important;
                             }
 
-                            /* 画像が横幅からはみ出さないようにする */
-                            img {
-                                max-width: 100%;
+                            /* 概要画像と文章の幅を調整 */
+                            .overview-box {
+                                flex-wrap: wrap !important;
+                            }
+
+                            .overview-box img {
+                                max-width: 100% !important;
+                                height: auto !important;
+                            }
+
+                            /* 動画の横幅を調整 */
+                            .Amnesia_Labyrinth-video,
+                            .panch-movie iframe,
+                            .enemy-movie iframe {
+                                max-width: 100% !important;
+                            }
+
+                            /* GitHubリンクなどの配置 */
+                            .github-box,
+                            .sorce {
+                                text-align: center !important;
                             }
                         }
                     `
