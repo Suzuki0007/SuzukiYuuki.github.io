@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 24
 
-      #必要なライブラリをインストール
+      # 必要なライブラリをインストール
       - name: Install dependencies
         run: |
           npm install playwright pdf-lib
@@ -34,10 +34,10 @@ jobs:
       - name: Create PDF
         run: node make-pdf.js
 
-      # PDFをダウンロードできるように
+      # PDFをダウンロードできるようにする
       - name: Upload PDF
         uses: actions/upload-artifact@v4
         with:
-        name: portfolio-pdf
-        path: portfolio.pdf
-        retention-days: 30
+          name: portfolio-pdf
+          path: portfolio.pdf
+          retention-days: 30
