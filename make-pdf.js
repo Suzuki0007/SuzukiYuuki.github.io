@@ -133,26 +133,43 @@ async function createPDF()
 
                             /* 見出しの直後で改ページされるのを防ぐ */
                             h1, h2, h3, h4 {
-                                break-after: avoid;
-                                page-break-after: avoid;
+                                break-after: avoid !important;
+                                page-break-after: avoid !important;
                             }
 
-                            /* 画像や動画などを途中で分割しない */
+                            /* 見出しがページの最後に来るのを防ぐ */
+                            h1, h2, h3, h4 {
+                                break-inside: avoid !important;
+                                page-break-inside: avoid !important;
+                            }
+
+                            /* 画像や動画を途中で分割しない */
                             img, video, iframe, figure {
-                                break-inside: avoid;
-                                page-break-inside: avoid;
+                                break-inside: avoid !important;
+                                page-break-inside: avoid !important;
                             }
 
                             /* 表やコードなどを途中で分割しない */
                             table, pre, blockquote {
+                                break-inside: avoid !important;
+                                page-break-inside: avoid !important;
+                            }
+
+                            /* 段落の分割を調整する */
+                            p {
+                                orphans: 3;
+                                widows: 3;
+                            }
+
+                            /* リストの項目を途中で分割しない */
+                            li {
                                 break-inside: avoid;
                                 page-break-inside: avoid;
                             }
 
-                            /* 段落が不自然に分割されるのを抑える */
-                            p {
-                                orphans: 3;
-                                widows: 3;
+                            /* ページ内の余計な横幅を抑える */
+                            img {
+                                max-width: 100%;
                             }
                         }
                     `
