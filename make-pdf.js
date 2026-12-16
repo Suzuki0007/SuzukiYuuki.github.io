@@ -416,7 +416,7 @@ const pdfCSS = `
         display: block !important;
 
         width: 100% !important;
-        height: 60mm !important;
+        height: 70mm !important;
 
         /* 画像全体を表示する */
         object-fit: contain !important;
@@ -829,26 +829,19 @@ async function main() {
 
                 // アピールポイントを必ず新しいページから開始する
                 await page.evaluate(function () {
-
-                    const headings = document.querySelectorAll('h2');
-
-                    headings.forEach(function (heading) {
-
+                    document.querySelectorAll('h2').forEach(function (heading) {
                         const title = heading.textContent.trim();
 
                         if (
                             title === 'アピールポイント' ||
                             title === 'ゲームの作品' ||
+                            title === 'ゲーム製作作品' ||
                             title === 'Pythonによるリソース自動生成ツール'
                         ) {
-
-                            heading.style.breakBefore = 'page';
                             heading.style.pageBreakBefore = 'always';
-
+                            heading.style.breakBefore = 'page';
                         }
-
                     });
-
                 });
 
                 // PDF保存先
