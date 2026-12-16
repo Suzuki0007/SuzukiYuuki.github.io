@@ -287,15 +287,30 @@ const pdfCSS = `
        index.html専用
     ================================= */
 
+    #inner {
+        display: block !important;
+    }
+
+    /* プロフィール・ゲーム作品ページ共通 */
     .index-profile-page,
     .index-games-page {
+        display: block !important;
         width: 100% !important;
-        height: 185mm !important;
+        min-height: 185mm !important;
+        height: auto !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
-        page-break-after: always !important;
-        break-after: page !important;
         padding: 5mm 8mm !important;
+
+        /* ページの後ろには改ページを入れない */
+        page-break-after: auto !important;
+        break-after: auto !important;
+    }
+
+    /* ゲーム作品ページは必ず新しいページから開始 */
+    .index-games-page {
+        page-break-before: always !important;
+        break-before: page !important;
     }
 
     .index-profile-page h2,
@@ -351,7 +366,7 @@ const pdfCSS = `
     }
 
     /* =================================
-       ゲーム作品一覧：参考画像に合わせた配置
+    ゲーム作品一覧
     ================================= */
 
     /* 作品を左右2列に配置 */
@@ -359,7 +374,7 @@ const pdfCSS = `
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         column-gap: 8mm !important;
-        row-gap: 8mm !important;
+        row-gap: 5mm !important;
         width: 100% !important;
         margin: 0 auto !important;
         padding: 0 !important;
@@ -371,79 +386,103 @@ const pdfCSS = `
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
+
         width: 100% !important;
         min-width: 0 !important;
-        box-sizing: border-box !important;
+
         margin: 0 !important;
-        padding: 0 3mm 4mm !important;
-        border: none !important;
-        border-radius: 0 !important;
+        padding: 0 3mm !important;
+
+        box-sizing: border-box !important;
         text-align: center !important;
+
+        gap: 0 !important;
+
         break-inside: avoid !important;
         page-break-inside: avoid !important;
     }
 
     /* 作品画像 */
-    .index-games-page .game-card > img,
     .index-games-page .game-card img {
         display: block !important;
+
         width: 100% !important;
-        height: 46mm !important;
+        height: 38mm !important;
+
         object-fit: cover !important;
-        margin: 0 auto 5mm !important;
+
+        margin: 0 auto 3mm !important;
+        padding: 0 !important;
+
         border-radius: 2mm !important;
     }
 
-    /* 制作時期などのタイトル部分 */
+    /* 制作時期 */
     .index-games-page .game-title {
         width: 100% !important;
-        font-size: 16px !important;
+
+        font-size: 15px !important;
         line-height: 1.4 !important;
         font-weight: bold !important;
+
         text-align: center !important;
-        margin: 0 0 7mm !important;
+
+        margin: 2mm 0 !important;
         padding: 0 !important;
     }
 
+    /* 制作時期のspan */
     .index-games-page .game-title span {
         display: block !important;
+
         margin: 0 !important;
         padding: 0 !important;
+
         text-align: center !important;
     }
 
     /* 作品名 */
     .index-games-page .game-card h3 {
         width: 100% !important;
-        font-size: 17px !important;
+
+        font-size: 16px !important;
         line-height: 1.4 !important;
+
         text-align: center !important;
-        margin: 0 0 5mm !important;
+
+        margin: 2mm 0 3mm !important;
         padding: 0 !important;
     }
 
     /* 各項目の見出し */
     .index-games-page .game-card h4 {
         width: 100% !important;
+
         font-size: 13px !important;
         line-height: 1.4 !important;
+
         text-align: center !important;
-        margin: 3mm 0 1mm !important;
+
+        margin: 2mm 0 1mm !important;
         padding: 0 !important;
     }
 
     /* 各項目の説明 */
     .index-games-page .game-card p {
         width: 100% !important;
+
         font-size: 11px !important;
         line-height: 1.5 !important;
+
         text-align: center !important;
+
         margin: 0 0 2mm !important;
         padding: 0 !important;
+
         overflow-wrap: anywhere !important;
     }
 
-    /* 元CSSの左右余白を解除 */
+    /* 元CSSの余白を解除 */
     .index-games-page .game-card h3,
     .index-games-page .game-card h4,
     .index-games-page .game-card p {
@@ -451,22 +490,9 @@ const pdfCSS = `
         margin-right: 0 !important;
     }
 
-    /* 詳細ボタン */
+    /* 詳細はこちらのリンクは非表示 */
     .index-games-page .game-card a {
-        display: block !important;
-        width: 55% !important;
-        box-sizing: border-box !important;
-        margin: 5mm auto 0 !important;
-        padding: 2.5mm 4mm !important;
-        background: #214555 !important;
-        color: white !important;
-        border: none !important;
-        border-radius: 1mm !important;
-        text-decoration: none !important;
-        font-size: 12px !important;
-        font-weight: bold !important;
-        line-height: 1.4 !important;
-        text-align: center !important;
+        display: none !important;
     }
 
     /* 最後の1作品は中央に配置 */
@@ -477,6 +503,16 @@ const pdfCSS = `
     .index-games-page.single-game .game-card {
         width: 65% !important;
         margin: 0 auto !important;
+    }
+
+    /* 動画の説明文をURLリンクにする */
+    .pdf-caption-link {
+        display: block !important;
+        width: fit-content !important;
+        margin: 10px auto 25px !important;
+        color: #333 !important;
+        text-decoration: underline !important;
+        text-align: center !important;
     }
 `;
 
@@ -697,14 +733,27 @@ async function main() {
 
                     iframes.forEach(function (iframe) {
 
-                        const link = document.createElement('a');
+                        // 動画URLを取得
+                        const videoURL = iframe.src;
 
-                        link.href = iframe.src;
-                        link.target = '_blank';
-                        link.className = iframe.className + ' pdf-video-link';
-                        link.textContent = '動画を見る';
+                        // iframeの次にある説明文を取得
+                        const caption = iframe.nextElementSibling;
 
-                        iframe.parentNode.replaceChild(link, iframe);
+                        // 説明文がある場合
+                        if (caption && caption.tagName === 'P') {
+
+                            const captionLink = document.createElement('a');
+
+                            captionLink.href = videoURL;
+                            captionLink.target = '_blank';
+                            captionLink.className = caption.className + ' pdf-caption-link';
+                            captionLink.textContent = caption.textContent;
+
+                            caption.parentNode.replaceChild(captionLink, caption);
+                        }
+
+                        // iframeを削除
+                        iframe.remove();
 
                     });
 
