@@ -416,7 +416,7 @@ const pdfCSS = `
         display: block !important;
 
         width: 100% !important;
-        height: 50mm !important;
+        height: 55mm !important;
 
         /* 画像全体を表示する */
         object-fit: contain !important;
@@ -740,16 +740,6 @@ async function main() {
                 // iframeをリンクに置き換える
                 await page.evaluate(function () {
 
-                    // ゲームプレイ動画のクラス名
-                    const gameplayClasses = [
-                        'goepon-video',
-                        'magneticjumper-video',
-                        'harapeko-video',
-                        'Amnesia_Labyrinth-video',
-                        'kojin2-video',
-                        'kojin3-video'
-                    ];
-
                     const iframes = document.querySelectorAll('iframe');
 
                     iframes.forEach(function (iframe) {
@@ -760,12 +750,39 @@ async function main() {
                         // ゲームプレイ動画か判定
                         let isGameplay = false;
 
+                        // iframeのクラス名で判定
+                        const gameplayClasses = [
+                            'goepon-video',
+                            'magneticjumper-video',
+                            'harapeko-video',
+                            'Amnesia_Labyrinth-video',
+                            'kojin1-video',
+                            'kojin2-video',
+                            'kojin3-video'
+                        ];
+
                         for (let i = 0; i < gameplayClasses.length; i++) {
 
                             if (iframe.classList.contains(gameplayClasses[i])) {
                                 isGameplay = true;
                                 break;
                             }
+                        }
+
+                        // 直前の見出しでも判定する
+                        let previous = iframe.previousElementSibling;
+
+                        while (previous && !isGameplay) {
+
+                            if (
+                                previous.tagName === 'H2' &&
+                                previous.textContent.trim() === 'ゲームプレイ動画'
+                            ) {
+                                isGameplay = true;
+                                break;
+                            }
+
+                            previous = previous.previousElementSibling;
                         }
 
                         // ゲームプレイ動画の場合
@@ -805,7 +822,9 @@ async function main() {
                             // iframeを削除
                             iframe.remove();
                         }
+
                     });
+
                 });
 
                 // アピールポイントを必ず新しいページから開始する
