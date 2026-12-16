@@ -623,7 +623,7 @@ async function splitIndexPage(page) {
             gamePage.className = 'index-games-page';
 
             const heading = document.createElement('h2');
-            heading.textContent = 'ゲーム製作作品';
+            heading.textContent = 'ゲーム制作作品';
 
             const list = document.createElement('div');
             list.className = 'game-list';
@@ -835,7 +835,7 @@ async function main() {
                         if (
                             title === 'アピールポイント' ||
                             title === 'ゲームの作品' ||
-                            title === 'ゲーム製作作品' ||
+                            title === 'ゲーム制作作品' ||
                             title === 'Pythonによるリソース自動生成ツール'
                         ) {
                             heading.style.pageBreakBefore = 'always';
