@@ -287,30 +287,38 @@ const pdfCSS = `
        index.html専用
     ================================= */
 
+   /* index.htmlのページ設定 */
     #inner {
         display: block !important;
     }
 
-    /* プロフィール・ゲーム作品ページ共通 */
-    .index-profile-page,
-    .index-games-page {
+    /* プロフィールページ */
+    .index-profile-page {
         display: block !important;
         width: 100% !important;
-        min-height: 185mm !important;
-        height: auto !important;
+        height: 185mm !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
         padding: 5mm 8mm !important;
 
-        /* ページの後ろには改ページを入れない */
         page-break-after: auto !important;
         break-after: auto !important;
     }
 
-    /* ゲーム作品ページは必ず新しいページから開始 */
+    /* ゲーム作品ページ */
     .index-games-page {
+        display: block !important;
+        width: 100% !important;
+        min-height: 185mm !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        padding: 5mm 8mm !important;
+
         page-break-before: always !important;
         break-before: page !important;
+
+        page-break-after: auto !important;
+        break-after: auto !important;
     }
 
     .index-profile-page h2,
@@ -409,7 +417,8 @@ const pdfCSS = `
         width: 100% !important;
         height: 38mm !important;
 
-        object-fit: cover !important;
+        /* 画像全体を表示する */
+        object-fit: contain !important;
 
         margin: 0 auto 3mm !important;
         padding: 0 !important;
@@ -510,9 +519,10 @@ const pdfCSS = `
         display: block !important;
         width: fit-content !important;
         margin: 10px auto 25px !important;
-        color: #333 !important;
-        text-decoration: underline !important;
+        color: #214f91 !important;
+        text-decoration: none !important;
         text-align: center !important;
+        cursor: pointer !important;
     }
 `;
 
@@ -729,35 +739,40 @@ async function main() {
                 // iframeをリンクに置き換える
                 await page.evaluate(function () {
 
-                    const iframes = document.querySelectorAll('iframe');
+                const iframes = document.querySelectorAll('iframe');
 
-                    iframes.forEach(function (iframe) {
+                iframes.forEach(function (iframe) {
 
-                        // 動画URLを取得
-                        const videoURL = iframe.src;
+                    // 動画URLを取得
+                    const videoURL = iframe.src;
 
-                        // iframeの次にある説明文を取得
-                        const caption = iframe.nextElementSibling;
+                    // 動画の説明文を取得
+                    let caption = iframe.nextElementSibling;
 
-                        // 説明文がある場合
-                        if (caption && caption.tagName === 'P') {
+                    // iframeの直後に説明文がない場合は親要素の次を確認
+                    if (!caption || caption.tagName !== 'P') {
+                        caption = iframe.parentElement.nextElementSibling;
+                    }
 
-                            const captionLink = document.createElement('a');
+                    // 説明文がある場合はリンクにする
+                    if (caption && caption.tagName === 'P') {
 
-                            captionLink.href = videoURL;
-                            captionLink.target = '_blank';
-                            captionLink.className = caption.className + ' pdf-caption-link';
-                            captionLink.textContent = caption.textContent;
+                        const captionLink = document.createElement('a');
 
-                            caption.parentNode.replaceChild(captionLink, caption);
-                        }
+                        captionLink.href = videoURL;
+                        captionLink.target = '_blank';
+                        captionLink.className = 'pdf-caption-link';
+                        captionLink.textContent = caption.textContent;
 
-                        // iframeを削除
-                        iframe.remove();
+                        caption.parentNode.replaceChild(captionLink, caption);
+                    }
 
-                    });
+                    // 動画本体だけ削除する
+                    iframe.remove();
 
                 });
+
+            });
 
                 // アピールポイントを必ず新しいページから開始する
                 await page.evaluate(function () {
@@ -766,7 +781,13 @@ async function main() {
 
                     headings.forEach(function (heading) {
 
-                        if (heading.textContent.trim() === 'アピールポイント') {
+                        const title = heading.textContent.trim();
+
+                        if (
+                            title === 'アピールポイント' ||
+                            title === 'ゲームの作品' ||
+                            title === 'Pythonによるリソース自動生成ツール'
+                        ) {
 
                             heading.style.breakBefore = 'page';
                             heading.style.pageBreakBefore = 'always';
