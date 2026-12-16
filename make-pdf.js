@@ -56,7 +56,7 @@ const pdfCSS = `
         display: none !important;
     }
 
-    /* ページ全体の幅を調整 */
+    /* ページ全体 */
     #outer,
     #header-container,
     #content-wrapper,
@@ -66,10 +66,7 @@ const pdfCSS = `
         margin: 0 auto !important;
     }
 
-    #header-container {
-        box-sizing: border-box !important;
-    }
-
+    #header-container,
     #content-wrapper {
         box-sizing: border-box !important;
     }
@@ -78,11 +75,11 @@ const pdfCSS = `
         width: 100% !important;
         max-width: none !important;
         box-sizing: border-box !important;
-        padding: 20px 0 !important;
+        padding: 15px 20px !important;
         margin: 0 auto !important;
     }
 
-    /* 概要欄：画像と説明を横並び */
+    /* 概要欄 */
     .overview-box {
         display: flex !important;
         flex-direction: row !important;
@@ -106,7 +103,7 @@ const pdfCSS = `
         min-width: 0 !important;
     }
 
-    /* 動画を置き換えたリンク */
+    /* 動画リンク */
     .pdf-video-link {
         display: flex !important;
         align-items: center !important;
@@ -116,7 +113,7 @@ const pdfCSS = `
         height: auto !important;
         min-height: 0 !important;
         max-width: 100% !important;
-        margin: 30px auto !important;
+        margin: 25px auto !important;
         padding: 12px 24px !important;
         border: 2px solid #555 !important;
         border-radius: 6px !important;
@@ -128,7 +125,7 @@ const pdfCSS = `
         text-align: center !important;
     }
 
-    /* 動画のキャプション */
+    /* 動画キャプション */
     .ensyutsu-tag,
     .kaiten-tag,
     .dasshu-tag,
@@ -141,7 +138,7 @@ const pdfCSS = `
         margin-right: 0 !important;
     }
 
-    /* 動画周辺の配置 */
+    /* 動画周辺 */
     .ensyutsu-movie,
     .kaiten-movie,
     .dasshu-movie,
@@ -160,13 +157,12 @@ const pdfCSS = `
         margin-right: auto !important;
     }
 
-    /* Magnetic Jumperの動画リンク */
     .magneticjumper-video {
         margin-left: auto !important;
         margin-right: auto !important;
     }
 
-    /* Magnetic Jumperの説明文 */
+    /* アピールポイント */
     .apile-text {
         width: 100% !important;
         box-sizing: border-box !important;
@@ -181,7 +177,7 @@ const pdfCSS = `
     .kikakusyo {
         display: block !important;
         width: fit-content !important;
-        margin: 30px auto !important;
+        margin: 25px auto !important;
     }
 
     /* GitHub関連 */
@@ -264,7 +260,7 @@ const pdfCSS = `
         height: auto !important;
     }
 
-    /* Amnesia Labyrinthなどの画像 */
+    /* 画像 */
     .file-image-item {
         width: 400px !important;
         max-width: 100% !important;
@@ -277,19 +273,240 @@ const pdfCSS = `
         height: auto !important;
     }
 
-    /* 卒業論文のリンク */
+    /* 卒業論文 */
     .sotsuron {
         display: block !important;
         width: fit-content !important;
         margin: 30px auto !important;
     }
 
-    /* リンクの文字切れを防ぐ */
     a {
         overflow-wrap: anywhere !important;
     }
+
+    /* =================================
+       index.html専用
+    ================================= */
+
+    .index-profile-page,
+    .index-games-page {
+        width: 100% !important;
+        height: 185mm !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        padding: 5mm 8mm !important;
+    }
+
+    .index-profile-page h2,
+    .index-games-page h2 {
+        font-size: 28px !important;
+        margin-bottom: 8px !important;
+    }
+
+    .index-profile-page h3 {
+        font-size: 22px !important;
+    }
+
+    .index-profile-page h4 {
+        font-size: 16px !important;
+        margin-top: 4px !important;
+    }
+
+    .index-profile-page p {
+        font-size: 12px !important;
+        line-height: 1.4 !important;
+        margin: 3px 0 !important;
+    }
+
+    /* プロフィール画像と基本情報 */
+    .index-profile-page .profile-container {
+        display: flex !important;
+        align-items: flex-start !important;
+        gap: 25px !important;
+    }
+
+    .index-profile-page .profile-text {
+        flex: 1 !important;
+    }
+
+    .index-profile-page .profile-image img {
+        width: 150px !important;
+        height: 190px !important;
+        object-fit: cover !important;
+        margin: 0 !important;
+    }
+
+    .index-profile-page .school-address {
+        margin: 3px 0 !important;
+        font-size: 11px !important;
+    }
+
+    .index-profile-page .indent {
+        margin-left: 30px !important;
+    }
+
+    /* 作品一覧：左右2列 */
+    .index-games-page .game-list {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12mm !important;
+        width: 100% !important;
+        align-items: start !important;
+    }
+
+    .index-games-page .game-card {
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        padding: 4mm !important;
+        border: 1px solid #ccc !important;
+        border-radius: 8px !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    .index-games-page .game-card img {
+        display: block !important;
+        width: 100% !important;
+        height: 55mm !important;
+        object-fit: contain !important;
+        margin: 0 auto 5px !important;
+    }
+
+    .index-games-page .game-title {
+        font-size: 19px !important;
+        text-align: center !important;
+        margin: 5px 0 !important;
+    }
+
+    .index-games-page .game-title span {
+        display: block !important;
+        margin: 0 !important;
+    }
+
+    .index-games-page .game-card h4 {
+        font-size: 13px !important;
+        margin: 5px 0 0 !important;
+        padding: 0 !important;
+    }
+
+    .index-games-page .game-card p {
+        font-size: 11px !important;
+        line-height: 1.4 !important;
+        margin: 2px 0 5px !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    .index-games-page .game-card h4,
+    .index-games-page .game-card p {
+        margin-left: 0 !important;
+    }
+
+    .index-games-page .game-card a {
+        display: block !important;
+        width: fit-content !important;
+        margin: 8px auto 0 !important;
+        padding: 7px 25px !important;
+        background: #214555 !important;
+        color: white !important;
+        border-radius: 4px !important;
+        text-decoration: none !important;
+        font-size: 12px !important;
+        text-align: center !important;
+    }
+
+    /* 最後の1作品は中央に配置 */
+    .index-games-page.single-game .game-list {
+        grid-template-columns: 1fr !important;
+    }
+
+    .index-games-page.single-game .game-card {
+        width: 65% !important;
+        margin: 0 auto !important;
+    }
 `;
 
+// index.htmlをPDF用に5ページへ分割する
+async function splitIndexPage(page) {
+
+    await page.evaluate(function () {
+
+        const inner = document.querySelector('#inner');
+
+        if (!inner) {
+            return;
+        }
+
+        const gameHeading = inner.querySelector('.game-sakuhinn');
+        const gameList = inner.querySelector('.game-list');
+
+        if (!gameHeading || !gameList) {
+            return;
+        }
+
+        // 作品カードを取得
+        const cards = Array.from(
+            gameList.querySelectorAll('.game-card')
+        );
+
+        // プロフィール部分を作成
+        const profilePage = document.createElement('div');
+        profilePage.className = 'index-profile-page';
+
+        // 作品一覧より前の要素をプロフィールページへ移動
+        const children = Array.from(inner.children);
+
+        for (let i = 0; i < children.length; i++) {
+
+            const child = children[i];
+
+            if (child === gameHeading || child === gameList) {
+                break;
+            }
+
+            profilePage.appendChild(child);
+        }
+
+        // プロフィールページを追加
+        inner.appendChild(profilePage);
+
+        // 作品を2つずつに分ける
+        for (let i = 0; i < cards.length; i += 2) {
+
+            const gamePage = document.createElement('div');
+            gamePage.className = 'index-games-page';
+
+            const heading = document.createElement('h2');
+            heading.textContent = 'ゲーム制作作品';
+
+            const list = document.createElement('div');
+            list.className = 'game-list';
+
+            // 2作品を追加
+            for (let j = i; j < i + 2 && j < cards.length; j++) {
+                list.appendChild(cards[j]);
+            }
+
+            // 最後のページが1作品の場合
+            if (cards.length % 2 !== 0 && i + 2 >= cards.length) {
+                gamePage.classList.add('single-game');
+            }
+
+            gamePage.appendChild(heading);
+            gamePage.appendChild(list);
+
+            inner.appendChild(gamePage);
+        }
+
+        // 元の作品一覧を削除
+        gameHeading.remove();
+        gameList.remove();
+    });
+}
+
+// PDF作成処理
 async function main() {
 
     // PDF保存用フォルダを作成
@@ -351,7 +568,6 @@ async function main() {
                                 once: true
                             });
 
-                            // 読み込みが終わらない場合のタイムアウト
                             setTimeout(resolve, 10000);
                         });
                     }));
@@ -362,7 +578,12 @@ async function main() {
                     content: pdfCSS
                 });
 
-                // iframeをクリックできるリンクに置き換える
+                // index.htmlだけ5ページに分割
+                if (pageName === 'index.html') {
+                    await splitIndexPage(page);
+                }
+
+                // iframeをリンクに置き換える
                 await page.evaluate(function () {
 
                     const iframes = document.querySelectorAll('iframe');
@@ -371,27 +592,22 @@ async function main() {
 
                         const link = document.createElement('a');
 
-                        // iframeのURLをリンク先にする
                         link.href = iframe.src;
                         link.target = '_blank';
-
-                        // 元のクラス名を引き継ぐ
                         link.className = iframe.className + ' pdf-video-link';
-
-                        // リンクの表示文字
                         link.textContent = '動画を見る';
 
-                        // iframeとリンクを置き換える
                         iframe.parentNode.replaceChild(link, iframe);
                     });
                 });
 
-                // A4横向きでPDFとして保存
+                // PDF保存先
                 const outputPath = path.join(
                     OUTPUT_DIR,
                     String(i + 1).padStart(2, '0') + '.pdf'
                 );
 
+                // A4横向きでPDF化
                 await page.pdf({
                     path: outputPath,
                     format: 'A4',
@@ -410,14 +626,12 @@ async function main() {
 
             } finally {
 
-                // ページを閉じる
                 await page.close();
             }
         }
 
     } finally {
 
-        // ブラウザを閉じる
         await browser.close();
     }
 
