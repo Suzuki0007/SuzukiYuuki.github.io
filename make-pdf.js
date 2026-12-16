@@ -296,31 +296,32 @@ const pdfCSS = `
     .index-profile-page {
         display: block !important;
         width: 100% !important;
-        height: 185mm !important;
+        height: auto !important;
+        min-height: 0 !important;
         box-sizing: border-box !important;
-        overflow: hidden !important;
+        overflow: visible !important;
         padding: 5mm 8mm !important;
 
-        page-break-after: auto !important;
-        break-after: auto !important;
+        page-break-after: always !important;
+        break-after: page !important;
     }
 
     /* ゲーム作品ページ */
     .index-games-page {
         display: block !important;
         width: 100% !important;
-        min-height: 185mm !important;
+        height: auto !important;
+        min-height: 0 !important;
         box-sizing: border-box !important;
-        overflow: hidden !important;
+        overflow: visible !important;
         padding: 5mm 8mm !important;
 
-        page-break-before: always !important;
-        break-before: page !important;
+        page-break-before: auto !important;
+        break-before: auto !important;
 
         page-break-after: auto !important;
         break-after: auto !important;
     }
-
     .index-profile-page h2,
     .index-games-page h2 {
         font-size: 28px !important;
