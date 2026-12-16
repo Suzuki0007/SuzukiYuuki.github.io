@@ -32,85 +32,37 @@ const outputFile = path.join(__dirname, 'portfolio.pdf');
 
 
 // ========================================
-// index.html専用のPDF分割処理
+// トップページを複数ページに分割する処理
 // ========================================
 
 async function splitIndexPage(page)
 {
-    await page.evaluate(() => {
-
-        // コンテンツ全体を取得
-        const inner = document.getElementById('inner');
+    await page.evaluate(() =>
+    {
+        const inner = document.querySelector('#inner');
 
         if (!inner)
         {
-            throw new Error('inner要素が見つかりません。');
+            return;
         }
 
-        // inner直下の要素を取得
+        // 元のHTML要素を取得
         const children = Array.from(inner.children);
 
-        // 作品一覧の見出しを探す
-        const gameTitle = children.find(element => {
-            return element.classList.contains('game-sakuhinn');
-        });
+        // ゲーム作品の見出しを取得
+        const gameTitle = children.find(element =>
+            element.classList.contains('game-sakuhinn')
+        );
 
-        // 作品一覧を探す
-        const gameList = children.find(element => {
-            return element.classList.contains('game-list');
-        });
+        // ゲーム作品一覧を取得
+        const gameList = children.find(element =>
+            element.classList.contains('game-list')
+        );
 
         if (!gameTitle || !gameList)
         {
-            throw new Error('作品一覧が見つかりません。');
+            return;
         }
-
-        // 自己紹介から作品一覧までの要素を取得
-        const profileElements = children.slice(
-            0,
-            children.indexOf(gameTitle)
-        );
-
-        // 作品カードを取得
-        const gameCards = Array.from(
-            gameList.querySelectorAll('.game-card')
-        );
-
-        // 学歴・職歴を除外したプロフィール要素を保存する配列
-        const filteredProfile = [];
-
-        // 学歴・職歴を除外するかどうか
-        let skipSection = false;
-
-        // プロフィールの要素を順番に確認
-        profileElements.forEach(element => {
-
-            // 見出しがh4の場合
-            if (element.tagName === 'H4')
-            {
-                const title = element.textContent.trim();
-
-                // 学歴・職歴を除外する
-                if (title === '学歴' || title === '職歴')
-                {
-                    skipSection = true;
-                    return;
-                }
-
-                // 使用言語・開発環境から再び表示する
-                if (title === '使用言語' || title === '開発環境')
-                {
-                    skipSection = false;
-                }
-            }
-
-            // 除外対象でなければ配列に追加
-            if (!skipSection)
-            {
-                filteredProfile.push(element);
-            }
-        });
-
 
         // PDF用ページを作成する関数
         function createPDFPage()
@@ -122,6 +74,8 @@ async function splitIndexPage(page)
             return div;
         }
 
+        // PDF用ページを保存する配列
+        const pdfPages = [];
 
         // ========================================
         // 1ページ目：プロフィール
@@ -129,181 +83,284 @@ async function splitIndexPage(page)
 
         const profilePage = createPDFPage();
 
-        // プロフィール要素を追加
-        filteredProfile.forEach(element => {
-            profilePage.appendChild(element);
-        });
+        // 学歴・職歴を除外するためのフラグ
+        let skipSection = false;
 
-
-        // ========================================
-        // 2ページ目以降：作品紹介
-        // ========================================
-
-        // 元の作品一覧を削除
-        gameTitle.remove();
-        gameList.remove();
-
-        // 作品ページを保存する配列
-        const gamePages = [];
-
-        // 2作品ずつページを作成
-        for (let i = 0; i < gameCards.length; i += 2)
+        for (const element of children)
         {
-            // 新しいページを作成
-            const pageDiv = createPDFPage();
+            // ゲーム作品以降は処理しない
+            if (element === gameTitle)
+            {
+                break;
+            }
 
-            // 作品一覧の見出し
+            // h4の見出しを確認
+            if (element.tagName === 'H4')
+            {
+                const heading = element.textContent.trim();
+
+                // 学歴・職歴は除外
+                if (heading === '学歴' || heading === '職歴')
+                {
+                    skipSection = true;
+                }
+
+                // 使用言語から再び表示する
+                if (heading === '使用言語')
+                {
+                    skipSection = false;
+                }
+            }
+
+            // 学歴・職歴以外の要素を追加
+            if (!skipSection)
+            {
+                profilePage.appendChild(element);
+            }
+        }
+
+        // 学校住所はPDFでは非表示
+        const schoolAddress = profilePage.querySelector('.school-address');
+
+        if (schoolAddress)
+        {
+            schoolAddress.remove();
+        }
+
+        pdfPages.push(profilePage);
+
+
+        // ========================================
+        // 2ページ目以降：ゲーム作品
+        // ========================================
+
+        const gameCards = Array.from(
+            gameList.querySelectorAll('.game-card')
+        );
+
+        // 2作品ずつページに配置
+        const cardsPerPage = 2;
+
+        for (let i = 0; i < gameCards.length; i += cardsPerPage)
+        {
+            const gamePage = createPDFPage();
+
+            // ゲーム作品の見出し
             const title = document.createElement('h2');
 
             title.textContent = 'ゲーム製作作品';
+            title.className = 'game-sakuhinn';
 
-            pageDiv.appendChild(title);
+            gamePage.appendChild(title);
 
-            // 作品カードをまとめる要素
-            const cardContainer = document.createElement('div');
+            // 作品一覧
+            const list = document.createElement('div');
 
-            cardContainer.className = 'pdf-game-list';
+            list.className = 'game-list';
 
-            // 2作品ずつ追加
-            for (let j = i; j < i + 2 && j < gameCards.length; j++)
+            // 2作品を追加
+            for (
+                let j = i;
+                j < i + cardsPerPage && j < gameCards.length;
+                j++
+            )
             {
-                cardContainer.appendChild(gameCards[j]);
+                list.appendChild(gameCards[j]);
             }
 
-            pageDiv.appendChild(cardContainer);
+            gamePage.appendChild(list);
 
-            // 作成したページを配列に追加
-            gamePages.push(pageDiv);
+            pdfPages.push(gamePage);
         }
 
-
-        // ========================================
-        // ページをinnerに追加
-        // ========================================
-
-        // 元の内容を削除
+        // 元のHTMLを空にする
         inner.innerHTML = '';
 
-        // プロフィールページを追加
-        inner.appendChild(profilePage);
-
-        // 作品ページを追加
-        gamePages.forEach(gamePage => {
-            inner.appendChild(gamePage);
-        });
-
+        // 分割したページを追加
+        for (const pdfPage of pdfPages)
+        {
+            inner.appendChild(pdfPage);
+        }
     });
 
-
-    // ========================================
-    // index.html専用CSS
-    // ========================================
-
+    // PDF用CSS
     await page.addStyleTag({
         content: `
 
-            /* PDFページの基本設定 */
-            .pdf-index-page {
-                width: 100%;
-                min-height: 185mm;
-                box-sizing: border-box;
-                padding: 5mm;
+            /* ========================================
+               PDFページの基本設定
+            ======================================== */
 
-                page-break-after: always;
-                break-after: page;
+            .pdf-index-page {
+                width: 100% !important;
+                min-height: 185mm !important;
+                box-sizing: border-box !important;
+                padding: 5px 10px !important;
+
+                break-after: page !important;
+                page-break-after: always !important;
             }
 
-            /* 最後のページは改ページしない */
             .pdf-index-page:last-child {
-                page-break-after: auto;
-                break-after: auto;
+                break-after: auto !important;
+                page-break-after: auto !important;
             }
 
 
             /* ========================================
-               プロフィール
+               プロフィールページ
             ======================================== */
 
-            .profile-container {
+            .pdf-index-page h2 {
+                margin-top: 10px !important;
+                margin-bottom: 15px !important;
+                font-size: 25px !important;
+            }
+
+            .pdf-index-page h3 {
+                margin-top: 15px !important;
+                margin-bottom: 10px !important;
+            }
+
+            .pdf-index-page h4 {
+                margin-top: 10px !important;
+                margin-bottom: 5px !important;
+            }
+
+            .pdf-index-page p {
+                line-height: 1.5 !important;
+            }
+
+            .pdf-index-page .profile-container {
                 display: flex !important;
                 justify-content: space-between !important;
                 align-items: flex-start !important;
                 gap: 30px !important;
             }
 
-            .profile-text {
+            .pdf-index-page .profile-text {
                 flex: 1 !important;
             }
 
-            .profile-image img {
+            .pdf-index-page .profile-image img {
                 width: 200px !important;
-                height: auto !important;
+                height: 280px !important;
+                object-fit: cover !important;
                 margin-top: 0 !important;
-            }
-
-            /* 学校住所はPDFに表示しない */
-            .school-address {
-                display: none !important;
             }
 
 
             /* ========================================
-               作品紹介
+               ゲーム作品一覧
             ======================================== */
 
-            .pdf-game-list {
-                display: grid !important;
-                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-                gap: 25px !important;
-                align-items: start !important;
+            .pdf-index-page .game-sakuhinn {
+                margin-top: 5px !important;
+                margin-bottom: 15px !important;
+                font-size: 25px !important;
             }
 
-            .pdf-game-list .game-card {
+            /* 2作品を横並び */
+            .pdf-index-page .game-list {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+
+                column-gap: 24px !important;
+                row-gap: 20px !important;
+
                 width: 100% !important;
-                box-sizing: border-box !important;
-                padding: 10px !important;
+                margin: 0 auto !important;
+                padding: 0 !important;
+            }
+
+            /* 各作品 */
+            .pdf-index-page .game-card {
+                width: 100% !important;
+                min-width: 0 !important;
+
                 margin: 0 !important;
+                padding: 0 10px 15px !important;
+
+                box-sizing: border-box !important;
+                text-align: center !important;
 
                 break-inside: avoid !important;
                 page-break-inside: avoid !important;
             }
 
-            .pdf-game-list .game-card img {
+            /* 作品画像 */
+            .pdf-index-page .game-card > img {
+                display: block !important;
+
                 width: 100% !important;
-                max-width: 100% !important;
-                height: 180px !important;
-                object-fit: contain !important;
+                height: 175px !important;
+
+                object-fit: cover !important;
+
+                margin: 0 auto 18px !important;
+
+                border-radius: 8px !important;
             }
 
-            /* 作品情報の左余白を解除 */
-            .pdf-game-list .game-card h4,
-            .pdf-game-list .game-card p,
-            .pdf-game-list .game-card h5,
-            .pdf-game-list .game-card a {
-                margin-left: 0 !important;
-            }
+            /* 作品タイトル */
+            .pdf-index-page .game-card .game-title {
+                margin: 0 0 18px !important;
+                padding: 0 !important;
 
-            .pdf-game-list .game-card h4 {
-                margin-top: 8px !important;
-                margin-bottom: 0 !important;
-            }
-
-            .pdf-game-list .game-card p {
-                margin-top: 0 !important;
-                margin-bottom: 8px !important;
-            }
-
-            .pdf-game-list .game-title {
                 text-align: center !important;
             }
 
-            .pdf-game-list .game-title span {
-                margin-left: 0 !important;
+            .pdf-index-page .game-card .game-title span {
+                display: block !important;
+
+                margin: 0 !important;
+                padding: 0 !important;
+
+                text-align: center !important;
             }
 
-            .pdf-game-list .game-card a {
-                display: inline-block !important;
-                margin-top: 10px !important;
+            /* 各項目の見出し */
+            .pdf-index-page .game-card h4 {
+                margin: 12px 0 5px !important;
+                padding: 0 !important;
+
+                text-align: center !important;
+            }
+
+            /* 各項目の説明 */
+            .pdf-index-page .game-card p {
+                margin: 0 0 10px !important;
+                padding: 0 !important;
+
+                text-align: center !important;
+
+                overflow-wrap: anywhere !important;
+            }
+
+            /* 詳細ボタン */
+            .pdf-index-page .game-card a {
+                display: block !important;
+
+                width: 55% !important;
+
+                margin: 20px auto 0 !important;
+                padding: 8px 5px !important;
+
+                box-sizing: border-box !important;
+
+                text-align: center !important;
+            }
+
+            /* 元のCSSの余白を解除 */
+            .pdf-index-page .game-card * {
+                max-width: 100%;
+            }
+
+            .pdf-index-page .game-card h5,
+            .pdf-index-page .game-card h4,
+            .pdf-index-page .game-card p {
+                margin-left: 0 !important;
+                margin-right: 0 !important;
             }
 
         `
@@ -335,7 +392,6 @@ async function createPDF()
         for (let i = 0; i < pages.length; i++)
         {
             const pageName = pages[i];
-
             const url = BASE_URL + pageName;
 
             console.log(`${pageName} をPDF化しています...`);
@@ -356,59 +412,40 @@ async function createPDF()
                     timeout: 60000
                 });
 
-
-                // ========================================
-                // 画像の読み込みを待つ
-                // ========================================
-
-                await page.evaluate(async () => {
-
+                // 画像の読み込みが完了するまで待つ
+                await page.evaluate(async () =>
+                {
                     const images = Array.from(document.images);
 
                     await Promise.all(
-                        images.map(img => {
-
+                        images.map(img =>
+                        {
                             if (img.complete)
                             {
                                 return Promise.resolve();
                             }
 
-                            return new Promise(resolve => {
+                            return new Promise(resolve =>
+                            {
+                                img.addEventListener('load', resolve, {
+                                    once: true
+                                });
 
-                                img.addEventListener(
-                                    'load',
-                                    resolve,
-                                    { once: true }
-                                );
-
-                                img.addEventListener(
-                                    'error',
-                                    resolve,
-                                    { once: true }
-                                );
-
+                                img.addEventListener('error', resolve, {
+                                    once: true
+                                });
                             });
-
                         })
                     );
-
                 });
 
-
-                // ========================================
-                // index.htmlだけページを分割する
-                // ========================================
-
+                // トップページだけ分割する
                 if (pageName === 'index.html')
                 {
                     await splitIndexPage(page);
                 }
 
-
-                // ========================================
-                // PDF出力用CSS
-                // ========================================
-
+                // PDF出力用CSSを追加
                 await page.addStyleTag({
                     content: `
 
@@ -420,7 +457,6 @@ async function createPDF()
                                 sans-serif !important;
                         }
 
-
                         @media print {
 
                             /* サイドメニューなどを非表示 */
@@ -429,7 +465,6 @@ async function createPDF()
                             #menu-btn {
                                 display: none !important;
                             }
-
 
                             /* コンテンツ全体を用紙幅に合わせる */
                             #header-container,
@@ -443,13 +478,12 @@ async function createPDF()
                             }
 
                             #inner {
-                                padding: 15px 5px !important;
+                                padding: 5px !important;
                             }
-
 
                             /* ヘッダー */
                             #head-inner {
-                                padding: 15px 10px !important;
+                                padding: 10px !important;
                             }
 
                             h1 {
@@ -459,14 +493,12 @@ async function createPDF()
 
                             h2 {
                                 font-size: 25px !important;
-
                                 break-after: avoid !important;
                                 page-break-after: avoid !important;
                             }
 
                             h3 {
                                 font-size: 20px !important;
-
                                 break-after: avoid !important;
                                 page-break-after: avoid !important;
                             }
@@ -475,11 +507,7 @@ async function createPDF()
                                 font-size: 16px !important;
                             }
 
-
-                            /* ========================================
-                               作品概要
-                            ======================================== */
-
+                            /* 概要：画像と説明を横並び */
                             .overview-box {
                                 display: flex !important;
                                 flex-wrap: nowrap !important;
@@ -503,11 +531,7 @@ async function createPDF()
                                 overflow-wrap: anywhere !important;
                             }
 
-
-                            /* ========================================
-                               左側の大きな余白を解除
-                            ======================================== */
-
+                            /* 大きな左余白を解除 */
                             .kikakusyo,
                             .github-title,
                             .sakuhin {
@@ -519,22 +543,14 @@ async function createPDF()
                                 margin: 15px 0 !important;
                             }
 
-
-                            /* ========================================
-                               画像・動画
-                            ======================================== */
-
+                            /* 動画・画像が横にはみ出さないようにする */
                             img,
                             video,
                             iframe {
                                 max-width: 100% !important;
                             }
 
-
-                            /* ========================================
-                               巡回ルートの動画と画像
-                            ======================================== */
-
+                            /* 巡回ルートの動画と画像 */
                             .jyunkai-content {
                                 display: flex !important;
                                 flex-wrap: wrap !important;
@@ -564,11 +580,7 @@ async function createPDF()
                                 text-align: center !important;
                             }
 
-
-                            /* ========================================
-                               Python画像
-                            ======================================== */
-
+                            /* Python画像 */
                             .python-image-container {
                                 display: flex !important;
                                 flex-wrap: wrap !important;
@@ -582,28 +594,15 @@ async function createPDF()
                                 height: auto !important;
                             }
 
-
-                            /* ========================================
-                               GitHub関連
-                            ======================================== */
-
+                            /* GitHub関連の表示 */
                             .github-box,
                             .sorce {
                                 text-align: center !important;
                             }
 
-
-                            /* ========================================
-                               ページ途中で分割しない
-                            ======================================== */
-
-                            h1,
-                            h2,
-                            h3,
-                            h4,
-                            img,
-                            figure,
-                            table,
+                            /* ページ途中で分割しない */
+                            h1, h2, h3, h4,
+                            img, figure, table,
                             .overview-box,
                             .jyunkai-content,
                             .github-code-links {
@@ -611,45 +610,33 @@ async function createPDF()
                                 page-break-inside: avoid !important;
                             }
 
-
-                            /* 段落の改ページ調整 */
                             p {
                                 orphans: 3;
                                 widows: 3;
                             }
-
 
                             /* 背景色をPDFに反映 */
                             * {
                                 -webkit-print-color-adjust: exact !important;
                                 print-color-adjust: exact !important;
                             }
-
                         }
-
                     `
                 });
 
-
-                // ========================================
                 // フォントの読み込み完了を待つ
-                // ========================================
-
-                await page.evaluate(async () => {
+                await page.evaluate(async () =>
+                {
                     await document.fonts.ready;
                 });
 
-
-                // ========================================
                 // iframeを動画ページへのリンクに置き換える
-                // ========================================
-
-                await page.evaluate(() => {
-
+                await page.evaluate(() =>
+                {
                     const iframes = document.querySelectorAll('iframe');
 
-                    iframes.forEach(iframe => {
-
+                    iframes.forEach(iframe =>
+                    {
                         const link = document.createElement('a');
 
                         link.href = iframe.src;
@@ -657,115 +644,82 @@ async function createPDF()
                         link.target = '_blank';
 
                         iframe.replaceWith(link);
-
                     });
-
                 });
 
-
-                // ========================================
                 // PDFファイル名を作成
-                // ========================================
-
                 const pdfPath = path.join(
                     outputDir,
                     `${String(i + 1).padStart(2, '0')}.pdf`
                 );
 
-
-                // ========================================
                 // PDFを出力
-                // ========================================
-
                 await page.pdf({
-
                     path: pdfPath,
-
-                    // 用紙サイズ
                     format: 'A4',
 
-                    // 全ページ横向き
+                    // すべて横向き
                     landscape: true,
 
-                    // 背景色を出力
                     printBackground: true,
-
                     preferCSSPageSize: false,
 
-                    // 余白
                     margin: {
                         top: '5mm',
                         bottom: '5mm',
                         left: '5mm',
                         right: '5mm'
                     }
-
                 });
 
-
-                // 作成したPDFを配列に追加
                 pdfFiles.push(pdfPath);
 
                 console.log(`${pageName} のPDF化が完了しました。`);
-
             }
             finally
             {
                 // 使用したページを閉じる
                 await page.close();
             }
-
         }
-
 
         // ========================================
         // PDFを結合
         // ========================================
 
-        // 結合後のPDFを作成
         const mergedPDF = await PDFDocument.create();
 
         // 個別PDFを順番に結合
         for (const pdfFile of pdfFiles)
         {
-            // PDFファイルを読み込む
             const pdfBytes = fs.readFileSync(pdfFile);
 
             const pdf = await PDFDocument.load(pdfBytes);
 
-            // PDFのページを取得
             const copiedPages = await mergedPDF.copyPages(
                 pdf,
                 pdf.getPageIndices()
             );
 
-            // ページを追加
-            copiedPages.forEach(page => {
+            copiedPages.forEach(page =>
+            {
                 mergedPDF.addPage(page);
             });
-
         }
 
-
-        // ========================================
         // 結合したPDFを保存
-        // ========================================
-
         const mergedBytes = await mergedPDF.save();
 
         fs.writeFileSync(outputFile, mergedBytes);
 
         console.log('PDFの作成が完了しました！');
-
         console.log(`保存先：${outputFile}`);
-
     }
     finally
     {
         // Chromiumを終了
         await browser.close();
     }
-
 }
 
 
@@ -773,10 +727,9 @@ async function createPDF()
 // PDF作成処理を実行
 // ========================================
 
-createPDF().catch(error => {
-
+createPDF().catch(error =>
+{
     console.error('PDF作成中にエラーが発生しました。', error);
 
     process.exit(1);
-
 });
