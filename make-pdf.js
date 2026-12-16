@@ -416,7 +416,7 @@ const pdfCSS = `
         display: block !important;
 
         width: 100% !important;
-        height: 38mm !important;
+        height: 45mm !important;
 
         /* 画像全体を表示する */
         object-fit: contain !important;
