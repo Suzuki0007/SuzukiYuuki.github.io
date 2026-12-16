@@ -740,40 +740,73 @@ async function main() {
                 // iframeをリンクに置き換える
                 await page.evaluate(function () {
 
-                const iframes = document.querySelectorAll('iframe');
+                    // ゲームプレイ動画のクラス名
+                    const gameplayClasses = [
+                        'goepon-video',
+                        'magneticjumper-video',
+                        'harapeko-video',
+                        'Amnesia_Labyrinth-video',
+                        'kojin2-video',
+                        'kojin3-video'
+                    ];
 
-                iframes.forEach(function (iframe) {
+                    const iframes = document.querySelectorAll('iframe');
 
-                    // 動画URLを取得
-                    const videoURL = iframe.src;
+                    iframes.forEach(function (iframe) {
 
-                    // 動画の説明文を取得
-                    let caption = iframe.nextElementSibling;
+                        // 動画URLを取得
+                        const videoURL = iframe.src;
 
-                    // iframeの直後に説明文がない場合は親要素の次を確認
-                    if (!caption || caption.tagName !== 'P') {
-                        caption = iframe.parentElement.nextElementSibling;
-                    }
+                        // ゲームプレイ動画か判定
+                        let isGameplay = false;
 
-                    // 説明文がある場合はリンクにする
-                    if (caption && caption.tagName === 'P') {
+                        for (let i = 0; i < gameplayClasses.length; i++) {
 
-                        const captionLink = document.createElement('a');
+                            if (iframe.classList.contains(gameplayClasses[i])) {
+                                isGameplay = true;
+                                break;
+                            }
+                        }
 
-                        captionLink.href = videoURL;
-                        captionLink.target = '_blank';
-                        captionLink.className = 'pdf-caption-link';
-                        captionLink.textContent = caption.textContent;
+                        // ゲームプレイ動画の場合
+                        if (isGameplay) {
 
-                        caption.parentNode.replaceChild(captionLink, caption);
-                    }
+                            const link = document.createElement('a');
 
-                    // 動画本体だけ削除する
-                    iframe.remove();
+                            link.href = videoURL;
+                            link.target = '_blank';
+                            link.className = 'pdf-video-link';
+                            link.textContent = '動画を見る';
 
+                            iframe.parentNode.replaceChild(link, iframe);
+
+                        } else {
+
+                            // その他の紹介動画の場合
+                            let caption = iframe.nextElementSibling;
+
+                            if (!caption || caption.tagName !== 'P') {
+                                caption = iframe.parentElement.nextElementSibling;
+                            }
+
+                            // 説明文をURLリンクにする
+                            if (caption && caption.tagName === 'P') {
+
+                                const captionLink = document.createElement('a');
+
+                                captionLink.href = videoURL;
+                                captionLink.target = '_blank';
+                                captionLink.className = 'pdf-caption-link';
+                                captionLink.textContent = caption.textContent;
+
+                                caption.parentNode.replaceChild(captionLink, caption);
+                            }
+
+                            // iframeを削除
+                            iframe.remove();
+                        }
+                    });
                 });
-
-            });
 
                 // アピールポイントを必ず新しいページから開始する
                 await page.evaluate(function () {
