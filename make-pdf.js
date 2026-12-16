@@ -309,8 +309,12 @@ const pdfCSS = `
     }
 
     .index-profile-page h4 {
-        font-size: 16px !important;
-        margin-top: 4px !important;
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    .index-profile-page .profile-container {
+        margin-top: 0 !important;
     }
 
     .index-profile-page p {
@@ -476,7 +480,7 @@ const pdfCSS = `
     }
 `;
 
-// index.htmlをPDF用に5ページへ分割する
+// index.htmlをPDF用に分割する
 async function splitIndexPage(page) {
 
     await page.evaluate(function () {
@@ -494,17 +498,34 @@ async function splitIndexPage(page) {
             return;
         }
 
-        // 作品カードを取得
+        // 元のHTML要素を取得
+        const children = Array.from(inner.children);
+
+        // ゲーム作品カードを取得
         const cards = Array.from(
             gameList.querySelectorAll('.game-card')
         );
 
-        // プロフィール部分を作成
+        // ゲーム作品一覧の「詳細はこちら」を削除
+        for (let i = 0; i < cards.length; i++) {
+
+            const links = cards[i].querySelectorAll('a');
+
+            links.forEach(function (link) {
+
+                if (link.textContent.trim() === '詳細はこちら') {
+                    link.remove();
+                }
+
+            });
+        }
+
+        // ========================================
+        // プロフィールページ
+        // ========================================
+
         const profilePage = document.createElement('div');
         profilePage.className = 'index-profile-page';
-
-        // 学歴・職歴を除外してプロフィールページへ移動
-        const children = Array.from(inner.children);
 
         let skipSection = false;
 
@@ -512,44 +533,43 @@ async function splitIndexPage(page) {
 
             const child = children[i];
 
-            // ゲーム作品一覧の直前で終了
+            // ゲーム作品一覧より後は処理しない
             if (child === gameHeading || child === gameList) {
                 break;
             }
 
-            // h4の見出しを確認
+            // 見出しを確認
             if (child.tagName === 'H4') {
 
                 const headingText = child.textContent.trim();
 
-                // 学歴・職歴の範囲は表示しない
-                if (headingText === '学歴' || headingText === '職歴') {
+                // 学歴・職歴を除外
+                if (
+                    headingText === '学歴' ||
+                    headingText === '職歴'
+                ) {
                     skipSection = true;
                 }
 
-                // 使用言語から再び表示する
+                // 使用言語から表示を再開
                 if (headingText === '使用言語') {
                     skipSection = false;
                 }
             }
 
-            // 学歴・職歴以外をプロフィールページへ移動
+            // 表示対象の要素だけ移動
             if (!skipSection) {
                 profilePage.appendChild(child);
             }
         }
 
-        // 学校住所などの補足情報をPDFから除外
-        const schoolAddress = profilePage.querySelector('.school-address');
+        // ========================================
+        // ゲーム作品ページ
+        // ========================================
 
-        if (schoolAddress) {
-            schoolAddress.remove();
-        }
+        const gamePages = [];
 
-        // プロフィールページを追加
-        inner.appendChild(profilePage);
-
-        // 作品を2つずつに分ける
+        // 2作品ずつページを作成
         for (let i = 0; i < cards.length; i += 2) {
 
             const gamePage = document.createElement('div');
@@ -561,7 +581,7 @@ async function splitIndexPage(page) {
             const list = document.createElement('div');
             list.className = 'game-list';
 
-            // 2作品を追加
+            // 作品カードを追加
             for (let j = i; j < i + 2 && j < cards.length; j++) {
                 list.appendChild(cards[j]);
             }
@@ -574,12 +594,22 @@ async function splitIndexPage(page) {
             gamePage.appendChild(heading);
             gamePage.appendChild(list);
 
-            inner.appendChild(gamePage);
+            gamePages.push(gamePage);
         }
 
-        // 元の作品一覧を削除
-        gameHeading.remove();
-        gameList.remove();
+        // ========================================
+        // 元のHTMLを完全に削除
+        // ========================================
+
+        inner.innerHTML = '';
+
+        // プロフィールページを追加
+        inner.appendChild(profilePage);
+
+        // ゲーム作品ページを追加
+        for (let i = 0; i < gamePages.length; i++) {
+            inner.appendChild(gamePages[i]);
+        }
     });
 }
 
@@ -675,7 +705,27 @@ async function main() {
                         link.textContent = '動画を見る';
 
                         iframe.parentNode.replaceChild(link, iframe);
+
                     });
+
+                });
+
+                // アピールポイントを必ず新しいページから開始する
+                await page.evaluate(function () {
+
+                    const headings = document.querySelectorAll('h2');
+
+                    headings.forEach(function (heading) {
+
+                        if (heading.textContent.trim() === 'アピールポイント') {
+
+                            heading.style.breakBefore = 'page';
+                            heading.style.pageBreakBefore = 'always';
+
+                        }
+
+                    });
+
                 });
 
                 // PDF保存先
