@@ -176,17 +176,20 @@ a {
 
 /* サイドメニュー本体 */
 #side-menu {
-    position: fixed; /* 固定表示 */
+    position: fixed;
     top: 0;
     left: 0;
-    width: 250px; /* 横幅 */
-    height: 100vh; /* 高さ */
-    background-color: #214555; /* 背景色 */
-    transition: left 0.3s ease; /* 開閉アニメーション */
+    width: 250px;
+    height: 100vh;
+    box-sizing: border-box; /* 追加 */
+    background-color: #214555;
+    transition: left 0.3s ease;
     display: flex;
-    flex-direction: column; /* 縦並び */
-    align-items: center; /* 中央揃え */
-    padding-top: 50px; /* 上余白 */
+    flex-direction: column;
+    align-items: center;
+    padding-top: 50px;
+    overflow-y: auto; /* 縦スクロール */
+    overflow-x: hidden; /* 横スクロールを防止 */
 }
 
     /* メニューリスト */
@@ -194,6 +197,7 @@ a {
         margin: 0;
         padding: 0;
         width: 100%;
+        flex-shrink: 0; /* メニューリストが縮小されるのを防ぐ */
     }
 
     /* メニュー項目 */
