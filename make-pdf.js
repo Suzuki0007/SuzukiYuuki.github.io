@@ -19,6 +19,7 @@ const pages = [
     'kojin1.html',
     'kojin2.html',
     'kojin3.html',
+    'kojinUnity.html',
     'sotsuron.html'
 ];
 
